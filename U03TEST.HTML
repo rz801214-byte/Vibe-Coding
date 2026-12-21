@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hi hi </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333333ab;
+            text-align: center;
+            padding: 50px;
+        }
+        h1 {
+            color: #e7bf0b;
+        }
+    </style>
+</head>
+<body>
+    <h1 id="myh">welcome to my system</h1>
+    <hr>
+    <button id="myb">Click Me</button>
+    <p id="myp">今天的午餐香氣四溢、滋味鮮美，讓人忍不住一口接一口。</p>
+
+    <script>
+        // JavaScript code can be added here for interactivity
+        console.log("Welcome to the Lunch Order System!");
+
+        //按一下標題
+        document.getElementById("myh").addEventListener("click", function() {
+            alert("Enjoy your lunch!");
+        });
+
+        //滑鼠移入標題
+        document.getElementById("myh").addEventListener("mouseenter", function() {
+            this.style.color = "#ff6347"; // Change color on hover 
+            this.innerHTML = "歡迎來到午餐訂購系統"; // Change text on hover    
+        });
+
+        //滑鼠移出標題
+         document.getElementById("myh").addEventListener("mouseleave", function() {
+            this.style.color = "#e7bf0b"; // Revert color when mouse leaves
+            this.innerHTML = "Welcome to Lunch Order System"; // Revert text when mouse leaves
+        });
+
+
+        //建立函數
+        function showmessage() {
+            alert("今天的午餐香氣四溢、滋味鮮美，讓人忍不住一口接一口。");
+        myp.style.display = "none"; // 隱藏段落
+        }
+    
+        //按一下按鈕
+        //document.getElementById("myb").addEventListener("click", showmessage);
+        document.getElementById("myb").onclick = showmessage;
+
+    </script>
+
+
+</body>
+</html>
