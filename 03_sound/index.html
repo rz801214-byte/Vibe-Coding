@@ -40,7 +40,8 @@
     <h1>活動音控</h1>
     <button id="welcome">迎賓音樂</button>
     <button id="clap">掌聲</button>
-    <button id="stop">停止</button>
+    <button id="fade" hidden>淡出</button>
+    <button id="stop" hidden>停止</button>
     <p id="state" aria-live="polite">待命中</p>
     <audio id="player" preload="auto"></audio>
     <small>原創迎賓配樂與掌聲取樣音效。切換音效會停止上一段。</small>
@@ -48,9 +49,35 @@
   <script>
     const player = document.getElementById("player");
     const state = document.getElementById("state");
+    const fadeButton = document.getElementById("fade");
+    const stopButton = document.getElementById("stop");
     let request = 0;
+    let fadeTimer = null;
+    let fadeActive = false;
+    let fadeOriginalVolume = player.volume;
+
+    function showPlaybackControls() {
+      fadeButton.hidden = false;
+      stopButton.hidden = false;
+    }
+
+    function hidePlaybackControls() {
+      fadeButton.hidden = true;
+      stopButton.hidden = true;
+    }
+
+    function clearFade(restoreVolume = true) {
+      if (fadeTimer !== null) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+      fadeActive = false;
+      if (restoreVolume) player.volume = fadeOriginalVolume;
+    }
 
     async function playSound(file, label, loop) {
+      clearFade();
+      showPlaybackControls();
       const current = ++request;
       player.pause();
       player.loop = loop;
@@ -66,13 +93,44 @@
 
     document.getElementById("welcome").onclick = () => playSound("welcome.wav", "迎賓音樂", true);
     document.getElementById("clap").onclick = () => playSound("applause.wav", "掌聲", false);
+    document.getElementById("fade").onclick = () => {
+      if (fadeActive) return;
+
+      fadeOriginalVolume = player.volume;
+      fadeActive = true;
+      const duration = 2000;
+      const interval = 50;
+      let elapsed = 0;
+
+      fadeTimer = setInterval(() => {
+        elapsed += interval;
+        player.volume = Math.max(0, fadeOriginalVolume * (1 - elapsed / duration));
+
+        if (elapsed >= duration) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+          fadeActive = false;
+          player.pause();
+          player.currentTime = 0;
+          player.volume = fadeOriginalVolume;
+          state.textContent = "已停止";
+          hidePlaybackControls();
+        }
+      }, interval);
+    };
     document.getElementById("stop").onclick = () => {
+      clearFade();
       request++;
       player.pause();
       player.currentTime = 0;
       state.textContent = "已停止";
+      hidePlaybackControls();
     };
-    player.onended = () => { state.textContent = "待命中"; };
+    player.onended = () => {
+      clearFade();
+      state.textContent = "待命中";
+      hidePlaybackControls();
+    };
   </script>
 </body>
 </html>

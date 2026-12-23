@@ -40,6 +40,7 @@
     <h1>午餐訂購清單</h1>
     <label>預算上限（元）<input id="budget" type="number" min="0" value="120"></label>
     <label><input id="avoid" type="checkbox" checked>不吃牛</label>
+    <label><input id="vegetarian" type="checkbox">只看素食</label>
     <h2>可選餐點</h2>
     <div id="list"></div>
     <h2>我的午餐（模擬選擇）</h2>
@@ -48,15 +49,20 @@
   </main>
   <script>
     const menu = [
-      {name: "雞肉飯", price: 85, beef: false},
-      {name: "蔬菜麵", price: 100, beef: false},
-      {name: "牛肉麵", price: 120, beef: true},
-      {name: "烤魚飯", price: 150, beef: false},
+      {name: "雞肉飯", price: 85, beef: false, vegetarian: false},
+      {name: "蔬菜麵", price: 100, beef: false, vegetarian: true},
+      {name: "牛肉麵", price: 120, beef: true, vegetarian: false},
+      {name: "烤魚飯", price: 150, beef: false, vegetarian: false},
+      {name: "香菇飯", price: 110, beef: false, vegetarian: true},
     ];
     const get = id => document.getElementById(id);
 
     function eligible() {
-      return menu.filter(d => d.price <= get("budget").valueAsNumber && !(get("avoid").checked && d.beef));
+      return menu.filter(d =>
+        d.price <= get("budget").valueAsNumber &&
+        !(get("avoid").checked && d.beef) &&
+        (!get("vegetarian").checked || d.vegetarian)
+      );
     }
 
     function refresh() {
@@ -78,6 +84,7 @@
 
     get("budget").oninput = refresh;
     get("avoid").onchange = refresh;
+    get("vegetarian").onchange = refresh;
     refresh();
   </script>
 </body>
